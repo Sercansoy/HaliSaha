@@ -66,6 +66,8 @@ namespace HaliSaha.Api.Controllers
 
                 if (slotStart <= now)
                     status = SlotStatus.Past;
+                else if (!ReservationRules.IsWithinBookingWindow(slotStart, now))
+                    continue;
                 else if (bookedHours.Contains(hour))
                     status = SlotStatus.Booked;
                 else

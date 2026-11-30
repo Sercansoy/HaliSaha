@@ -18,7 +18,6 @@ namespace HaliSaha.Api.Controllers
     public class ReservationsController : ControllerBase
     {
         private readonly AppDbContext _context;
-        
 
         public ReservationsController(AppDbContext context)
         {
@@ -139,17 +138,14 @@ namespace HaliSaha.Api.Controllers
             }
 
             // 3. Saat kontrolleri, hepsi 400:
-            //    - geçmişte mi?
+            //    rezervasyon penceresinde mi?
             var now = DateTime.Now;
-            if(request.StartTime <= now)
+
+            if(!ReservationRules.IsWithinBookingWindow(request.StartTime, now))
             {
-                return BadRequest("Geçmişte bir rezervasyon yapılamaz");
+                return BadRequest($"Rezervasyon en fazla {ReservationRules.MaxBookingHours} saat sonrası için yapılabilir ve geçmişte olamaz.");
             }
-            //    - 48 saatten ileride mi?
-            if(request.StartTime > now.AddHours(48))
-            {
-                return BadRequest("En fazla 48 saat sonrası için rezervasyon yapılabilir");
-            }
+
             //    - tam saat mi? (dakika ve saniye 0 olmalı)
             if(request.StartTime.Minute != 0 || request.StartTime.Second  != 0)
             {
