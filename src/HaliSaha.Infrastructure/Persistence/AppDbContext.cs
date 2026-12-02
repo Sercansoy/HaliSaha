@@ -13,6 +13,7 @@ namespace HaliSaha.Infrastructure.Persistence
         public DbSet<Pitch> Pitches => Set<Pitch>();
         public DbSet<User> Users => Set<User>();
         public DbSet<Reservation> Reservations => Set<Reservation>();
+        public DbSet<PriceRule> PriceRules => Set<PriceRule>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -50,6 +51,10 @@ namespace HaliSaha.Infrastructure.Persistence
                 .WithMany()
                 .HasForeignKey(r=>r.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+            });
+            modelBuilder.Entity<PriceRule>(e =>
+            {
+                e.Property(p => p.Price).HasPrecision(8, 2);
             });
         }
     }

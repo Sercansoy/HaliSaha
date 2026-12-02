@@ -100,6 +100,37 @@ namespace HaliSaha.Infrastructure.Persistence.Migrations
                     b.ToTable("Pitches");
                 });
 
+            modelBuilder.Entity("HaliSaha.Core.Entities.PriceRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EndHour")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PitchId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("decimal(8,2)");
+
+                    b.Property<int>("StartHour")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PitchId");
+
+                    b.ToTable("PriceRules");
+                });
+
             modelBuilder.Entity("HaliSaha.Core.Entities.Reservation", b =>
                 {
                     b.Property<int>("Id")
@@ -192,6 +223,17 @@ namespace HaliSaha.Infrastructure.Persistence.Migrations
                         .HasForeignKey("FacilityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("HaliSaha.Core.Entities.PriceRule", b =>
+                {
+                    b.HasOne("HaliSaha.Core.Entities.Pitch", "Pitch")
+                        .WithMany()
+                        .HasForeignKey("PitchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pitch");
                 });
 
             modelBuilder.Entity("HaliSaha.Core.Entities.Reservation", b =>
