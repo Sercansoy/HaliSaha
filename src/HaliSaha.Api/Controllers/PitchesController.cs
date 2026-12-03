@@ -1,10 +1,13 @@
 ﻿using HaliSaha.Api.Contracts;
 using HaliSaha.Core.Entities;
+using HaliSaha.Core.Exceptions;
 using HaliSaha.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace HaliSaha.Api.Controllers
 {
@@ -77,6 +80,55 @@ namespace HaliSaha.Api.Controllers
             }
 
             return Ok(new PitchAvailabilityResponse(id, targetDay, slots));
+        }
+
+        [HttpPost("{id:int}/price-rules")]
+        [Authorize(Roles = nameof(UserRole.FacilityOwner))]
+        public async Task<ActionResult<List<PriceRuleResponse>>> AddPriceRules(
+            int id,
+            [FromBody] CreatePriceRulesRequest request)
+        {
+            var userIdClaim = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+            if (!int.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized();
+            }
+
+            // 2. Sahayı mevcut fiyat kurallarıyla birlikte yükle.
+            //    Include olmazsa PriceRules boş gelir ve çakışma kontrolü sessizce devre dışı kalır.
+            //    Saha bu kullanıcının tesisinde değilse 404 döner (başkasının sahasının varlığını sızdırmıyoruz).
+            var pitch = await _context.Pitches
+                .Include(p => p.PriceRules)
+                .FirstOrDefaultAsync(p => p.Id == id
+                    && _context.Facilities.Any(f => f.Id == p.FacilityId && f.OwnerId == userId));
+
+            if (pitch == null)
+            {
+                return NotFound();
+            }
+
+            // 3. Her gün için kuralı ekle. Biri hata verirse SaveChanges hiç çalışmaz: ya hep ya hiç.
+            var addedRules = new List<PriceRule>();
+            try
+            {
+                foreach (var day in request.Days)
+                {
+                    addedRules.Add(pitch.AddPriceRule(day, request.StartHour, request.EndHour, request.Price));
+                }
+            }
+            catch (DomainException ex)
+            {
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status409Conflict);
+            }
+
+            await _context.SaveChangesAsync();
+
+            // 4. 201 Created dön
+            var response = addedRules
+                .Select(r => new PriceRuleResponse(r.Id, r.DayOfWeek, r.StartHour, r.EndHour, r.Price))
+                .ToList();
+
+            return StatusCode(StatusCodes.Status201Created, response);
         }
     }
 }
