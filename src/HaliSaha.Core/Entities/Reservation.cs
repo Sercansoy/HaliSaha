@@ -14,6 +14,7 @@ namespace HaliSaha.Core.Entities
         public ReservationStatus Status { get; private set; } = ReservationStatus.Pending;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public string? CancellationReason { get; set; }
+        public decimal? Price { get; init; }
 
         public void CancelByPlayer(DateTime now)
         {

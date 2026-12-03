@@ -149,6 +149,10 @@ namespace HaliSaha.Infrastructure.Persistence.Migrations
                     b.Property<int>("PitchId")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("Price")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("decimal(8,2)");
+
                     b.Property<DateTime>("StartTime")
                         .HasColumnType("datetime2");
 

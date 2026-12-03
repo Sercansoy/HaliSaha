@@ -51,6 +51,8 @@ namespace HaliSaha.Infrastructure.Persistence
                 .WithMany()
                 .HasForeignKey(r=>r.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+                e.Property(r => r.Price).HasPrecision(8, 2);
             });
             modelBuilder.Entity<PriceRule>(e =>
             {
