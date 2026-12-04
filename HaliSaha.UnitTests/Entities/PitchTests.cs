@@ -65,5 +65,15 @@ namespace HaliSaha.UnitTests.Entities
             Assert.Throws<DomainException>(() =>
                 pitch.AddPriceRule(DayOfWeek.Monday, 12, 16, 0));
         }
+
+        [Fact]
+        public void AddPriceRule_InvalidDay_ThrowsDomainException()
+        {
+            var pitch = new Pitch();
+            var InvalidDay = (DayOfWeek)7;
+
+            Assert.Throws<DomainException>(() =>
+            pitch.AddPriceRule(InvalidDay, startHour: 18, endHour: 22, price: 1500));
+        }
     }
 }

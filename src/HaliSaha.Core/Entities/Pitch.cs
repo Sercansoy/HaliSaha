@@ -12,6 +12,10 @@ namespace HaliSaha.Core.Entities
         public List<PriceRule> PriceRules { get; set; } = new(); 
         public PriceRule AddPriceRule(DayOfWeek day, int startHour, int endHour, decimal price)
         {
+            if (!Enum.IsDefined(day))
+            {
+                throw new DomainException($"Geçersiz gün değeri: {(int)day}. Gün 0 (Sunday) ile 6 (Saturday) arasında olmalıdır.");
+            }
             if(startHour < ReservationRules.FirstStartHour || 
                 endHour > ReservationRules.LastStartHour +1 ||
                 startHour >= endHour)
