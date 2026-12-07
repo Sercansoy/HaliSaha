@@ -3,7 +3,6 @@ using HaliSaha.Core.Entities;
 using HaliSaha.Core.Exceptions;
 using HaliSaha.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.IdentityModel.Tokens.Jwt;
@@ -92,6 +91,16 @@ namespace HaliSaha.Api.Controllers
             if (!int.TryParse(userIdClaim, out var userId))
             {
                 return Unauthorized();
+            }
+
+            if(request.StartHour >= request.EndHour)
+            {
+                return BadRequest("Başlangıç saati bitiş saatinden daha erken olmalıdır.");
+            }
+
+            if(request.Days.Any(day => !Enum.IsDefined(day)))
+            {
+                return BadRequest("İsteğiniz bir veya daha fazla geçersiz gün içeriyor.");
             }
 
             // 2. Sahayı mevcut fiyat kurallarıyla birlikte yükle.
