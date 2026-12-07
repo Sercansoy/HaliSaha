@@ -9,7 +9,7 @@ namespace HaliSaha.Core.Entities
         public string Name { get; set; } = string.Empty;
         public bool IsIndoor { get; set; }
         public bool IsActive { get; set; } = true;
-        public List<PriceRule> PriceRules { get; set; } = new(); 
+        public List<PriceRule> PriceRules { get; set; } = new();
         public PriceRule AddPriceRule(DayOfWeek day, int startHour, int endHour, decimal price)
         {
             if (!Enum.IsDefined(day))
@@ -40,6 +40,14 @@ namespace HaliSaha.Core.Entities
             };
             PriceRules.Add(rule);
             return rule;
+        }
+        public decimal? GetPriceFor(DateTime startTime)
+        {
+            var rule = PriceRules.FirstOrDefault(r => r.DayOfWeek == startTime.DayOfWeek 
+            && startTime.Hour >= r.StartHour 
+            && startTime.Hour < r.EndHour);
+
+            return rule?.Price;
         }
     }
 }
