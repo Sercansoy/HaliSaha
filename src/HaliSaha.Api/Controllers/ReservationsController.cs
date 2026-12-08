@@ -51,6 +51,7 @@ namespace HaliSaha.Api.Controllers
                 PitchId = reservation.PitchId,
                 StartTime = reservation.StartTime,
                 Status = reservation.Status,
+                Price = reservation.Price,
                 CancellationReason = reservation.CancellationReason
             };
 
@@ -130,6 +131,7 @@ namespace HaliSaha.Api.Controllers
             //    (Onay bekleyen tesisin varlığını dışarıya göstermiyoruz.)
             var pitch = await _context.Facilities
                 .BookablePitches()
+                .Include(p => p.PriceRules)
                 .FirstOrDefaultAsync(p => p.Id == request.PitchId);
 
             if(pitch == null)
@@ -155,6 +157,11 @@ namespace HaliSaha.Api.Controllers
             {
                 return BadRequest($"Rezervasyon başlangıç saati {ReservationRules.FirstStartHour} ile {ReservationRules.LastStartHour} saati arasında olmalıdır");
             }
+            var price = pitch.GetPriceFor(request.StartTime);
+            if(price == null)
+            {
+                return BadRequest("Bu saat için fiyat belirlenmemiş");
+            }
 
             // 4. Yeni Reservation nesnesi oluştur
             //    (UserId token'dan, durum Bekliyor, oluşturulma zamanı şu an)
@@ -163,7 +170,8 @@ namespace HaliSaha.Api.Controllers
                 PitchId = request.PitchId,
                 StartTime = request.StartTime,
                 UserId = userId,
-                CreatedAt = now
+                CreatedAt = now,
+                Price = price
             };
             // 5. Kaydet
             _context.Reservations.Add(reservation);
@@ -183,6 +191,7 @@ namespace HaliSaha.Api.Controllers
                 PitchId = reservation.PitchId,
                 StartTime = reservation.StartTime,
                 Status = reservation.Status,
+                Price = reservation.Price,
                 CancellationReason = reservation.CancellationReason
             };
 
@@ -208,6 +217,7 @@ namespace HaliSaha.Api.Controllers
                     StartTime = r.StartTime,
                     PitchId = r.PitchId,
                     Status = r.Status,
+                    Price = r.Price,
                     CancellationReason = r.CancellationReason
                 }).ToListAsync();
 

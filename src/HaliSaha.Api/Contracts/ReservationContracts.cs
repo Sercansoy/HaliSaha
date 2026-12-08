@@ -19,6 +19,7 @@ namespace HaliSaha.Api.Contracts
         public DateTime StartTime { get; set; }
         public ReservationStatus Status { get; set; }
         public string? CancellationReason { get; set; }
+        public decimal? Price { get; set; }
     }
 
     public class CancelReservationRequest
