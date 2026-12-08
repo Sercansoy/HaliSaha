@@ -35,11 +35,12 @@ namespace HaliSaha.Api.Controllers
                 return BadRequest("Sadece bugün ve sonraki 2 gün sorgulanabilir.");
             }
 
-            var pitchExists = await _context.Facilities
+            var pitch = await _context.Facilities
                 .BookablePitches()
-                .AnyAsync(p => p.Id == id);
+                .Include(p=>p.PriceRules)
+                .FirstOrDefaultAsync(p => p.Id == id);
 
-            if (!pitchExists)
+            if (pitch == null)
             {
                 return NotFound();
             }
@@ -63,9 +64,13 @@ namespace HaliSaha.Api.Controllers
             for(var hour = ReservationRules.FirstStartHour; hour<= ReservationRules.LastStartHour; hour++)
             {
                 var slotStart = targetDay.ToDateTime(new TimeOnly(hour, 0));
-
+                var price = pitch.GetPriceFor(slotStart);
+                if (price == null)
+                {
+                    continue;
+                }
                 SlotStatus status;
-
+                
                 if (slotStart <= now)
                     status = SlotStatus.Past;
                 else if (!ReservationRules.IsWithinBookingWindow(slotStart, now))
@@ -75,7 +80,7 @@ namespace HaliSaha.Api.Controllers
                 else
                     status = SlotStatus.Available;
 
-                slots.Add(new AvailabilitySlotResponse(new TimeOnly(hour, 0), status));
+                slots.Add(new AvailabilitySlotResponse(new TimeOnly(hour, 0), status, price.Value));
             }
 
             return Ok(new PitchAvailabilityResponse(id, targetDay, slots));

@@ -9,7 +9,8 @@
 
     public sealed record AvailabilitySlotResponse(
         TimeOnly StartTime,
-        SlotStatus Status
+        SlotStatus Status,
+        decimal Price
         );
 
     public sealed record PitchAvailabilityResponse(
