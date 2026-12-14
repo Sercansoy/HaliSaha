@@ -4,6 +4,10 @@ import PitchCard from "./PitchCard";
 
 function App() {
   const [count, setCount] = useState(0);
+  const pitches = [
+    {id:1, name: "Merkez Saha", price: 1500},
+    {id:2, name: "Bayrampaşa Saha", price: 1200},
+  ];
 
   return (
       <section id="center">
@@ -20,8 +24,7 @@ function App() {
         <button type="button" className="delete" onClick={() => setCount(0)}>
           sil
         </button>
-        <PitchCard name="Merkez Saha" price={1500} />
-        <PitchCard name="Bayrampaşa Saha" price={1500} />
+        {pitches.map((p) =>( <PitchCard key={p.id} name={p.name} price={p.price} />))}
       </section>
       
   );
