@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 import PitchCard from "./PitchCard";
 
@@ -8,7 +8,11 @@ function App() {
     {id:1, name: "Merkez Saha", price: 1500},
     {id:2, name: "Bayrampaşa Saha", price: 1200},
   ];
-
+useEffect(() => {
+          fetch("https://localhost:7018/api/facilities")
+          .then((res) => res.json())
+          .then((data) => console.log(data))
+        }, []);
   return (
       <section id="center">
         <div>
@@ -25,6 +29,7 @@ function App() {
           sil
         </button>
         {pitches.map((p) =>( <PitchCard key={p.id} name={p.name} price={p.price} />))}
+        
       </section>
       
   );
