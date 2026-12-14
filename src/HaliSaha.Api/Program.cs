@@ -37,6 +37,16 @@ builder.Services.AddScoped<TokenService>();
 var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()
     ?? throw new InvalidOperationException("Jwt ayarları bulunamadı.");
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+        .AllowAnyHeader()
+        .AllowAnyMethod();
+    });
+});
+
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -55,6 +65,7 @@ builder.Services
             ClockSkew = TimeSpan.FromSeconds(30)
         };
     });
+
 
 var app = builder.Build();
 
@@ -75,6 +86,8 @@ if (app.Environment.IsDevelopment())
 app.UseStatusCodePages();
 
 app.UseHttpsRedirection();
+
+app.UseCors("Frontend");
 
 app.UseAuthentication();
 
