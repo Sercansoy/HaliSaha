@@ -4,6 +4,7 @@ import PitchCard from "./PitchCard";
 
 function App() {
   const [count, setCount] = useState(0);
+  const [facilities, setFacilities] = useState([]);
   const pitches = [
     {id:1, name: "Merkez Saha", price: 1500},
     {id:2, name: "Bayrampaşa Saha", price: 1200},
@@ -11,13 +12,22 @@ function App() {
 useEffect(() => {
           fetch("https://localhost:7018/api/facilities")
           .then((res) => res.json())
-          .then((data) => console.log(data))
+          .then((data) => setFacilities(data))
         }, []);
   return (
       <section id="center">
         <div>
           <h1>HalıSaha'ya Hoş Geldin</h1>
         </div>
+        <div>
+          <h2>Tesisler</h2>
+        </div>
+
+        {facilities.map((x) => (
+          <div key={x.id} className="card">
+            <p>{x.name} - {x.district}</p>
+          </div>
+        ))}
         <button
           type="button"
           className="counter"
