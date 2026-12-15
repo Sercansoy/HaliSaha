@@ -6,10 +6,8 @@ function App() {
   const [facilities, setFacilities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const pitches = [
-    {id:1, name: "Merkez Saha", price: 1500},
-    {id:2, name: "Bayrampaşa Saha", price: 1200},
-  ];
+  const [selectedFacility, setSelectedFacility] = useState(null);
+  
 useEffect(() => {
           fetch("https://localhost:7018/api/facilities")
           .then((res) => {
@@ -35,14 +33,15 @@ useEffect(() => {
         </div>
         <div>
           <h2>Tesisler</h2>
+          <p>Seçili: {selectedFacility?.name}</p>
         </div>
 
         {facilities.map((x) => (
-          <div key={x.id} className="card">
+          <div key={x.id} className="card" onClick={() => setSelectedFacility(x)}>
             <p>{x.name} - {x.district}</p>
           </div>
         ))}
-        {pitches.map((p) =>( <PitchCard key={p.id} name={p.name} price={p.price} />))}
+        {selectedFacility && selectedFacility.pitches.map((p) =>( <PitchCard key={p.id} name={p.name} isIndoor={p.isIndoor} />))}
         
       </section>
       

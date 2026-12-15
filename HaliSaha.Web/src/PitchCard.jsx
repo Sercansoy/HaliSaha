@@ -1,8 +1,8 @@
-export default function PitchCard({name, price}){
+export default function PitchCard({name, isIndoor}){
     return(
         <div className="card">
             <p>Saha: {name}</p>
-            <p>Saatlik fiyat: {price} TL</p>
+            <p>Durum: {isIndoor ? "Kapalı Saha" : "Açık Saha"}</p>
         </div>
     )
 }
