@@ -7,6 +7,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedFacility, setSelectedFacility] = useState(null);
+  const [selectedPitch, setSelectedPitch] = useState(null);
   
 useEffect(() => {
           fetch("https://localhost:7018/api/facilities")
@@ -34,14 +35,19 @@ useEffect(() => {
         <div>
           <h2>Tesisler</h2>
           <p>Seçili: {selectedFacility?.name}</p>
+          <p>Seçili Saha: {selectedPitch?.name}</p>
         </div>
 
         {facilities.map((x) => (
-          <div key={x.id} className="card" onClick={() => setSelectedFacility(x)}>
+          <div key={x.id} className="card" onClick={() => {
+            setSelectedFacility(x);
+            setSelectedPitch(null);
+
+          }}>
             <p>{x.name} - {x.district}</p>
           </div>
         ))}
-        {selectedFacility && selectedFacility.pitches.map((p) =>( <PitchCard key={p.id} name={p.name} isIndoor={p.isIndoor} />))}
+        {selectedFacility && selectedFacility.pitches.map((p) =>( <PitchCard key={p.id} name={p.name} isIndoor={p.isIndoor} onClick={() => {setSelectedPitch(p)}} />))}
         
       </section>
       
