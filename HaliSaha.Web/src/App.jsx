@@ -2,6 +2,12 @@ import { useState, useEffect } from "react";
 import "./App.css";
 import PitchCard from "./PitchCard";
 
+ const statusText = {
+    Available: "Müsait",
+    Booked: "Dolu",
+    Past: "Geçmiş"
+  }
+
 function App() {
   const [facilities, setFacilities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -9,6 +15,7 @@ function App() {
   const [selectedFacility, setSelectedFacility] = useState(null);
   const [selectedPitch, setSelectedPitch] = useState(null);
   const [availability, setAvailability] = useState(null);
+ 
   
 useEffect(() => {
           fetch("https://localhost:7018/api/facilities")
@@ -62,13 +69,15 @@ useEffect(() => {
           <div key={x.id} className="card" onClick={() => {
             setSelectedFacility(x);
             setSelectedPitch(null);
+            setAvailability(null);
 
           }}>
             <p>{x.name} - {x.district}</p>
           </div>
         ))}
         {selectedFacility && selectedFacility.pitches.map((p) =>( <PitchCard key={p.id} name={p.name} isIndoor={p.isIndoor} onClick={() => {setSelectedPitch(p)}} />))}
-        
+        {availability && availability.slots.map((s) => (  <div key={s.startTime} className="card">
+          <p>{s.startTime.slice(0, 5)} - {s.price} TL - {statusText[s.status]}</p> </div>))}
       </section>
       
   );
