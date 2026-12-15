@@ -3,17 +3,31 @@ import "./App.css";
 import PitchCard from "./PitchCard";
 
 function App() {
-  const [count, setCount] = useState(0);
   const [facilities, setFacilities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const pitches = [
     {id:1, name: "Merkez Saha", price: 1500},
     {id:2, name: "Bayrampaşa Saha", price: 1200},
   ];
 useEffect(() => {
           fetch("https://localhost:7018/api/facilities")
-          .then((res) => res.json())
+          .then((res) => {
+            if(!res.ok){
+              throw new Error("Tesisler yüklenmedi");
+            }
+            return res.json();
+          })
           .then((data) => setFacilities(data))
+          .catch((err) => {
+            setError(err.message);
+          })
+          .finally(()=>{
+            setLoading(false);
+          })
         }, []);
+        if(loading) return <p>Yükleniyor...</p>
+        if(error) return <p>{error}</p>
   return (
       <section id="center">
         <div>
@@ -28,16 +42,6 @@ useEffect(() => {
             <p>{x.name} - {x.district}</p>
           </div>
         ))}
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-        <button type="button" className="delete" onClick={() => setCount(0)}>
-          sil
-        </button>
         {pitches.map((p) =>( <PitchCard key={p.id} name={p.name} price={p.price} />))}
         
       </section>
