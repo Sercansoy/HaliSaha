@@ -8,6 +8,7 @@ function App() {
   const [error, setError] = useState(null);
   const [selectedFacility, setSelectedFacility] = useState(null);
   const [selectedPitch, setSelectedPitch] = useState(null);
+  const [availability, setAvailability] = useState(null);
   
 useEffect(() => {
           fetch("https://localhost:7018/api/facilities")
@@ -25,6 +26,25 @@ useEffect(() => {
             setLoading(false);
           })
         }, []);
+
+        useEffect(() => {
+          if(!selectedPitch) return;
+          fetch(`https://localhost:7018/api/pitches/${selectedPitch.id}/availability`)
+          .then((res) => {
+            if(!res.ok){
+              throw new Error("Saatler yüklenmedi");
+            }
+            return res.json();
+          })
+          .then((data) => {
+            console.log(data);
+            setAvailability(data);
+          })
+          .catch((err) => {
+            setError(err.message);
+          })
+        }, [selectedPitch]);
+
         if(loading) return <p>Yükleniyor...</p>
         if(error) return <p>{error}</p>
   return (
