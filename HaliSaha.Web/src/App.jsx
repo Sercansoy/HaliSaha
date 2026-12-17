@@ -8,6 +8,14 @@ import PitchCard from "./PitchCard";
     Past: "Geçmiş"
   }
 
+  function formatDate(date){
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  }
+
 function App() {
   const [facilities, setFacilities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -15,7 +23,7 @@ function App() {
   const [selectedFacility, setSelectedFacility] = useState(null);
   const [selectedPitch, setSelectedPitch] = useState(null);
   const [availability, setAvailability] = useState(null);
- 
+  const [selectedDate, setSelectedDate] = useState(formatDate(new Date()));
   
 useEffect(() => {
           fetch("https://localhost:7018/api/facilities")
@@ -36,7 +44,7 @@ useEffect(() => {
 
         useEffect(() => {
           if(!selectedPitch) return;
-          fetch(`https://localhost:7018/api/pitches/${selectedPitch.id}/availability`)
+          fetch(`https://localhost:7018/api/pitches/${selectedPitch.id}/availability?date=${selectedDate}`)
           .then((res) => {
             if(!res.ok){
               throw new Error("Saatler yüklenmedi");
@@ -50,10 +58,24 @@ useEffect(() => {
           .catch((err) => {
             setError(err.message);
           })
-        }, [selectedPitch]);
+        }, [selectedPitch, selectedDate]);
 
         if(loading) return <p>Yükleniyor...</p>
         if(error) return <p>{error}</p>
+        
+        const today = formatDate(new Date());
+
+        const tomorrowDate = new Date();
+        tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+        const tomorrow = formatDate(tomorrowDate);
+
+        const dayAfterDate = new Date();
+        dayAfterDate.setDate(dayAfterDate.getDate() +2);
+        const dayAfter = formatDate(dayAfterDate);
+
+        const dates = [today, tomorrow, dayAfter];
+
+
   return (
       <section id="center">
         <div>
@@ -76,6 +98,11 @@ useEffect(() => {
           </div>
         ))}
         {selectedFacility && selectedFacility.pitches.map((p) =>( <PitchCard key={p.id} name={p.name} isIndoor={p.isIndoor} onClick={() => {setSelectedPitch(p)}} />))}
+        {dates.map((d) => (
+          <button key={d} onClick={() => {setSelectedDate(d)}}>
+            {d}
+          </button>
+        ))}
         {availability && availability.slots.map((s) => (  <div key={s.startTime} className="card">
           <p>{s.startTime.slice(0, 5)} - {s.price} TL - {statusText[s.status]}</p> </div>))}
       </section>
