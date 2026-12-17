@@ -97,14 +97,17 @@ useEffect(() => {
             <p>{x.name} - {x.district}</p>
           </div>
         ))}
+
         {selectedFacility && selectedFacility.pitches.map((p) =>( <PitchCard key={p.id} name={p.name} isIndoor={p.isIndoor} onClick={() => {setSelectedPitch(p)}} />))}
+
         {dates.map((d) => (
-          <button key={d} onClick={() => {setSelectedDate(d)}}>
+          <button key={d} onClick={() => {setSelectedDate(d)}} style={{ fontWeight: d === selectedDate ? "bold" : "normal"}}>
             {d}
           </button>
         ))}
         {availability && availability.slots.map((s) => (  <div key={s.startTime} className="card">
           <p>{s.startTime.slice(0, 5)} - {s.price} TL - {statusText[s.status]}</p> </div>))}
+          {availability && availability.slots.length === 0 &&(<p>Bu gün için müsait saat yok</p>)}
       </section>
       
   );
