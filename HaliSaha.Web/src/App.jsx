@@ -26,7 +26,7 @@ function App() {
   const [selectedDate, setSelectedDate] = useState(formatDate(new Date()));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [token, setToken] = useState(null);
+  const [token, setToken] = useState(() => localStorage.getItem("token"));
   const [loginError, setLoginError] = useState(null);
   const [reservationMessage, setReservationMessage] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -44,7 +44,8 @@ function App() {
       return res.json();
     })
     .then((data) => {
-      setToken(data.accessToken)
+      setToken(data.accessToken);
+      localStorage.setItem("token", data.accessToken);
       setLoginError(null);
       })
       .catch((err) => {
