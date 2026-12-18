@@ -29,6 +29,7 @@ function App() {
   const [token, setToken] = useState(null);
   const [loginError, setLoginError] = useState(null);
   const [reservationMessage, setReservationMessage] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   function handleLogin(){
     fetch("https://localhost:7018/api/auth/login", {
@@ -72,6 +73,7 @@ function App() {
     .then((data) => {
       console.log(data);
       setReservationMessage("Rezervasyon alındı.");
+      setRefreshKey(refreshKey + 1);
     })
     .catch((err) => {
       setReservationMessage(err.message);
@@ -111,7 +113,7 @@ useEffect(() => {
           .catch((err) => {
             setError(err.message);
           })
-        }, [selectedPitch, selectedDate]);
+        }, [selectedPitch, selectedDate, refreshKey]);
 
         if(loading) return <p>Yükleniyor...</p>
         if(error) return <p>{error}</p>
