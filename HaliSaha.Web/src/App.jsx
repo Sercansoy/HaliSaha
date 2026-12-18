@@ -14,7 +14,7 @@ import PitchCard from "./PitchCard";
     const day = String(date.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
-  }
+  } 
 
 function App() {
   const [facilities, setFacilities] = useState([]);
@@ -24,6 +24,33 @@ function App() {
   const [selectedPitch, setSelectedPitch] = useState(null);
   const [availability, setAvailability] = useState(null);
   const [selectedDate, setSelectedDate] = useState(formatDate(new Date()));
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [token, setToken] = useState(null);
+  const [loginError, setLoginError] = useState(null);
+
+  function handleLogin(){
+    fetch("https://localhost:7018/api/auth/login", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({email, password})
+    })
+    .then((res) => {
+      if(!res.ok){
+        throw new Error("Email veya şifre hatalı");
+      }
+      return res.json();
+    })
+    .then((data) => {
+      setToken(data.accessToken)
+      setLoginError(null);
+      })
+      .catch((err) => {
+        setLoginError(err.message);
+  })
+    };
+
+  
   
 useEffect(() => {
           fetch("https://localhost:7018/api/facilities")
@@ -78,14 +105,26 @@ useEffect(() => {
 
   return (
       <section id="center">
+
         <div>
           <h1>HalıSaha'ya Hoş Geldin</h1>
         </div>
+
         <div>
           <h2>Tesisler</h2>
           <p>Seçili: {selectedFacility?.name}</p>
           <p>Seçili Saha: {selectedPitch?.name}</p>
         </div>
+
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}></input> 
+
+        <button type="button" onClick={handleLogin}>
+          Giriş yap
+        </button>
+        {loginError && <p>{loginError}</p>}
+
+        <p>{token ? "Giriş yaptı" : "Giriş yapılmadı"}</p>
 
         {facilities.map((x) => (
           <div key={x.id} className="card" onClick={() => {
