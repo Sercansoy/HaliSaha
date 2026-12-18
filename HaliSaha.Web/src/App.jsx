@@ -28,6 +28,7 @@ function App() {
   const [password, setPassword] = useState("");
   const [token, setToken] = useState(null);
   const [loginError, setLoginError] = useState(null);
+  const [reservationMessage, setReservationMessage] = useState(null);
 
   function handleLogin(){
     fetch("https://localhost:7018/api/auth/login", {
@@ -50,7 +51,32 @@ function App() {
   })
     };
 
-  
+  function handleReserve(slot){
+    fetch("https://localhost:7018/api/reservations",{
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        pitchId: selectedPitch.id,
+        startTime:`${selectedDate}T${slot.startTime}`
+      }),
+    })
+    .then((res) => {
+      if(!res.ok){
+        throw new Error("Rezervasyon oluşturulamadı");
+      }
+      return res.json();
+    })
+    .then((data) => {
+      console.log(data);
+      setReservationMessage("Rezervasyon alındı.");
+    })
+    .catch((err) => {
+      setReservationMessage(err.message);
+    });
+  }
   
 useEffect(() => {
           fetch("https://localhost:7018/api/facilities")
@@ -144,8 +170,16 @@ useEffect(() => {
             {d}
           </button>
         ))}
+
+        {reservationMessage && <p>{reservationMessage}</p>}
+
         {availability && availability.slots.map((s) => (  <div key={s.startTime} className="card">
-          <p>{s.startTime.slice(0, 5)} - {s.price} TL - {statusText[s.status]}</p> </div>))}
+          <p>{s.startTime.slice(0, 5)} - {s.price} TL - {statusText[s.status]}</p>
+          {s.status === "Available" && (
+            <button type="button" onClick={() => handleReserve(s)}>
+              Rezerve et
+            </button>
+          )} </div>))}
           {availability && availability.slots.length === 0 &&(<p>Bu gün için müsait saat yok</p>)}
       </section>
       
