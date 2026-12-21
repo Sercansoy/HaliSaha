@@ -70,6 +70,10 @@ function App() {
       }),
     })
     .then((res) => {
+      if(res.status === 401){
+        handleLogOut();
+        throw new Error("Oturumun süresi doldu, tekrar giriş yap")
+      }
       if(!res.ok){
         throw new Error("Rezervasyon oluşturulamadı");
       }
