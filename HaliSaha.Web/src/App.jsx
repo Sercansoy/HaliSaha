@@ -52,6 +52,10 @@ function App() {
         setLoginError(err.message);
   })
     };
+    function handleLogOut(){
+      setToken(null);
+      localStorage.removeItem("token");
+    }
 
   function handleReserve(slot){
     fetch("https://localhost:7018/api/reservations",{
@@ -152,8 +156,11 @@ useEffect(() => {
           Giriş yap
         </button>
         {loginError && <p>{loginError}</p>}
+        {token && <button onClick={handleLogOut}>Çıkış yap</button>}
 
         <p>{token ? "Giriş yaptı" : "Giriş yapılmadı"}</p>
+
+        
 
         {facilities.map((x) => (
           <div key={x.id} className="card" onClick={() => {
