@@ -119,6 +119,32 @@ function App() {
     setReservationMessage(err.message);
   });
   }
+
+  function handleCancel(id){
+    fetch(`https://localhost:7018/api/reservations/${id}/cancel`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
+      body: JSON.stringify({})
+    })
+    .then((res) => {
+      if(res.status === 401){
+        handleLogOut();
+        throw new Error("Oturum süresi doldu, tekrar giriş yap");
+      }
+      if(!res.ok){
+        throw new Error("Rezervasyon iptal edilemedi");
+      }
+      
+      setReservationMessage("Rezervasyon iptal edildi.");
+      handleMyReservations();
+    })
+    .catch((err) => {
+      setReservationMessage(err.message);
+    });
+  }
   
 useEffect(() => {
           fetch("https://localhost:7018/api/facilities")
@@ -208,6 +234,11 @@ useEffect(() => {
           <div key={r.id} className="card">
             <p>{formattedDate} {time} - {r.price ? `${r.price} TL` : "Fiyat yok"}  - {" "}
               {reservationStatusText[r.status]}</p>
+            {r.status === "Pending" && (
+              <button type="button" onClick={() => handleCancel(r.id)}>
+                İptal et
+              </button>
+            )}
           </div>
           )
         })}
