@@ -7,6 +7,11 @@ import PitchCard from "./PitchCard";
     Booked: "Dolu",
     Past: "Geçmiş"
   }
+  const reservationStatusText = {
+    Pending: "Beklemede",
+    Confirmed: "Onaylandı",
+    Cancelled: "İptal edildi"
+  }
 
   function formatDate(date){
     const year = date.getFullYear();
@@ -30,6 +35,7 @@ function App() {
   const [loginError, setLoginError] = useState(null);
   const [reservationMessage, setReservationMessage] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [myReservations, setMyReservations] = useState(null);
 
   function handleLogin(){
     fetch("https://localhost:7018/api/auth/login", {
@@ -72,7 +78,7 @@ function App() {
     .then((res) => {
       if(res.status === 401){
         handleLogOut();
-        throw new Error("Oturumun süresi doldu, tekrar giriş yap")
+        throw new Error("Oturumun süresi doldu, tekrar giriş yap");
       }
       if(!res.ok){
         throw new Error("Rezervasyon oluşturulamadı");
@@ -87,6 +93,31 @@ function App() {
     .catch((err) => {
       setReservationMessage(err.message);
     });
+  }
+
+  function handleMyReservations(){
+    fetch("https://localhost:7018/api/reservations/my",{
+      method: "GET",
+      headers: {"Authorization": `Bearer ${token}`},
+    },
+  )
+  .then((res) =>{
+    if(res.status === 401){
+      handleLogOut();
+      throw new Error("Oturum süresi doldu, tekrar giriş yap");
+    }
+    if(!res.ok){
+      throw new Error("Rezervasyonlar alınamadı");
+    }
+    return res.json();
+  })
+  .then((data) => {
+    console.log(data);
+    setMyReservations(data);
+  })
+  .catch((err) => {
+    setReservationMessage(err.message);
+  });
   }
   
 useEffect(() => {
@@ -161,10 +192,25 @@ useEffect(() => {
         </button>
         {loginError && <p>{loginError}</p>}
         {token && <button onClick={handleLogOut}>Çıkış yap</button>}
+        {token && <button onClick={handleMyReservations}>Rezervasyonlarım</button>}
 
         <p>{token ? "Giriş yaptı" : "Giriş yapılmadı"}</p>
 
-        
+        {myReservations && myReservations.map((r) => {
+          const parts = r.startTime.split("T");
+          const date = parts[0];
+          const time = parts[1].slice(0,5);
+
+          const dateParts = date.split("-");
+          const formattedDate = `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}`;
+
+          return (
+          <div key={r.id} className="card">
+            <p>{formattedDate} {time} - {r.price ? `${r.price} TL` : "Fiyat yok"}  - {" "}
+              {reservationStatusText[r.status]}</p>
+          </div>
+          )
+        })}
 
         {facilities.map((x) => (
           <div key={x.id} className="card" onClick={() => {
