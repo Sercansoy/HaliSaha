@@ -75,13 +75,14 @@ function App() {
         startTime:`${selectedDate}T${slot.startTime}`
       }),
     })
-    .then((res) => {
+    .then(async (res) => {
       if(res.status === 401){
         handleLogOut();
         throw new Error("Oturumun süresi doldu, tekrar giriş yap");
       }
       if(!res.ok){
-        throw new Error("Rezervasyon oluşturulamadı");
+        const message = await res.text();
+        throw new Error(message || "Rezervasyon oluşturulamadı");
       }
       return res.json();
     })
