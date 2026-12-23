@@ -129,13 +129,14 @@ function App() {
       },
       body: JSON.stringify({})
     })
-    .then((res) => {
+    .then(async (res) => {
       if(res.status === 401){
         handleLogOut();
         throw new Error("Oturum süresi doldu, tekrar giriş yap");
       }
       if(!res.ok){
-        throw new Error("Rezervasyon iptal edilemedi");
+        const message = await res.text();
+        throw new Error(message);
       }
       
       setReservationMessage("Rezervasyon iptal edildi.");
