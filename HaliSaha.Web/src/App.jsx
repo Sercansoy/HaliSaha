@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import "./App.css";
 import PitchCard from "./PitchCard";
 
+ const API_URL = import.meta.env.VITE_API_URL;
+
  const statusText = {
     Available: "Müsait",
     Booked: "Dolu",
@@ -38,7 +40,7 @@ function App() {
   const [myReservations, setMyReservations] = useState(null);
 
   function handleLogin(){
-    fetch("https://localhost:7018/api/auth/login", {
+    fetch(`${API_URL}/api/auth/login`, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({email, password})
@@ -64,7 +66,7 @@ function App() {
     }
 
   function handleReserve(slot){
-    fetch("https://localhost:7018/api/reservations",{
+    fetch(`${API_URL}/api/reservations`,{
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -79,6 +81,9 @@ function App() {
       if(res.status === 401){
         handleLogOut();
         throw new Error("Oturumun süresi doldu, tekrar giriş yap");
+      }
+      if(res.status === 403){
+        throw new Error("Bu işlem için yetkin yok")
       }
       if(!res.ok){
         const message = await res.text();
@@ -97,7 +102,7 @@ function App() {
   }
 
   function handleMyReservations(){
-    fetch("https://localhost:7018/api/reservations/my",{
+    fetch(`${API_URL}/api/reservations/my`,{
       method: "GET",
       headers: {"Authorization": `Bearer ${token}`},
     },
@@ -122,7 +127,7 @@ function App() {
   }
 
   function handleCancel(id){
-    fetch(`https://localhost:7018/api/reservations/${id}/cancel`, {
+    fetch(`${API_URL}/api/reservations/${id}/cancel`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -149,7 +154,7 @@ function App() {
   }
   
 useEffect(() => {
-          fetch("https://localhost:7018/api/facilities")
+          fetch(`${API_URL}/api/facilities`)
           .then((res) => {
             if(!res.ok){
               throw new Error("Tesisler yüklenmedi");
@@ -167,7 +172,7 @@ useEffect(() => {
 
         useEffect(() => {
           if(!selectedPitch) return;
-          fetch(`https://localhost:7018/api/pitches/${selectedPitch.id}/availability?date=${selectedDate}`)
+          fetch(`${API_URL}/api/pitches/${selectedPitch.id}/availability?date=${selectedDate}`)
           .then((res) => {
             if(!res.ok){
               throw new Error("Saatler yüklenmedi");
