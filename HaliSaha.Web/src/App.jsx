@@ -2,26 +2,26 @@ import { useState, useEffect } from "react";
 import "./App.css";
 import PitchCard from "./PitchCard";
 
- const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL;
 
- const statusText = {
-    Available: "Müsait",
-    Booked: "Dolu",
-    Past: "Geçmiş"
-  }
-  const reservationStatusText = {
-    Pending: "Beklemede",
-    Confirmed: "Onaylandı",
-    Cancelled: "İptal edildi"
-  }
+const statusText = {
+  Available: "Müsait",
+  Booked: "Dolu",
+  Past: "Geçmiş",
+};
+const reservationStatusText = {
+  Pending: "Beklemede",
+  Confirmed: "Onaylandı",
+  Cancelled: "İptal edildi",
+};
 
-  function formatDate(date){
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
+function formatDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
 
-    return `${year}-${month}-${day}`;
-  } 
+  return `${year}-${month}-${day}`;
+}
 
 function App() {
   const [facilities, setFacilities] = useState([]);
@@ -39,248 +39,297 @@ function App() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [myReservations, setMyReservations] = useState(null);
 
-  function handleLogin(){
+  function handleLogin() {
     fetch(`${API_URL}/api/auth/login`, {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({email, password})
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
     })
-    .then((res) => {
-      if(!res.ok){
-        throw new Error("Email veya şifre hatalı");
-      }
-      return res.json();
-    })
-    .then((data) => {
-      setToken(data.accessToken);
-      localStorage.setItem("token", data.accessToken);
-      setLoginError(null);
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Email veya şifre hatalı");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        setToken(data.accessToken);
+        localStorage.setItem("token", data.accessToken);
+        setLoginError(null);
       })
       .catch((err) => {
         setLoginError(err.message);
-  })
-    };
-    function handleLogOut(){
-      setToken(null);
-      localStorage.removeItem("token");
-    }
+      });
+  }
+  function handleLogOut() {
+    setToken(null);
+    localStorage.removeItem("token");
+  }
 
-  function handleReserve(slot){
-    fetch(`${API_URL}/api/reservations`,{
+  function handleReserve(slot) {
+    fetch(`${API_URL}/api/reservations`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
         pitchId: selectedPitch.id,
-        startTime:`${selectedDate}T${slot.startTime}`
+        startTime: `${selectedDate}T${slot.startTime}`,
       }),
     })
-    .then(async (res) => {
-      if(res.status === 401){
-        handleLogOut();
-        throw new Error("Oturumun süresi doldu, tekrar giriş yap");
-      }
-      if(res.status === 403){
-        throw new Error("Bu işlem için yetkin yok")
-      }
-      if(!res.ok){
-        const message = await res.text();
-        throw new Error(message || "Rezervasyon oluşturulamadı");
-      }
-      return res.json();
-    })
-    .then((data) => {
-      console.log(data);
-      setReservationMessage("Rezervasyon alındı.");
-      setRefreshKey(refreshKey + 1);
-    })
-    .catch((err) => {
-      setReservationMessage(err.message);
-    });
+      .then(async (res) => {
+        if (res.status === 401) {
+          handleLogOut();
+          throw new Error("Oturumun süresi doldu, tekrar giriş yap");
+        }
+        if (res.status === 403) {
+          throw new Error("Bu işlem için yetkin yok");
+        }
+        if (!res.ok) {
+          const message = await res.text();
+          throw new Error(message || "Rezervasyon oluşturulamadı");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        console.log(data);
+        setReservationMessage("Rezervasyon alındı.");
+        setRefreshKey(refreshKey + 1);
+      })
+      .catch((err) => {
+        setReservationMessage(err.message);
+      });
   }
 
-  function handleMyReservations(){
-    fetch(`${API_URL}/api/reservations/my`,{
+  function handleMyReservations() {
+    fetch(`${API_URL}/api/reservations/my`, {
       method: "GET",
-      headers: {"Authorization": `Bearer ${token}`},
-    },
-  )
-  .then((res) =>{
-    if(res.status === 401){
-      handleLogOut();
-      throw new Error("Oturum süresi doldu, tekrar giriş yap");
-    }
-    if(!res.ok){
-      throw new Error("Rezervasyonlar alınamadı");
-    }
-    return res.json();
-  })
-  .then((data) => {
-    console.log(data);
-    setMyReservations(data);
-  })
-  .catch((err) => {
-    setReservationMessage(err.message);
-  });
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (res.status === 401) {
+          handleLogOut();
+          throw new Error("Oturum süresi doldu, tekrar giriş yap");
+        }
+        if (!res.ok) {
+          throw new Error("Rezervasyonlar alınamadı");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        console.log(data);
+        setMyReservations(data);
+      })
+      .catch((err) => {
+        setReservationMessage(err.message);
+      });
   }
 
-  function handleCancel(id){
+  function handleCancel(id) {
     fetch(`${API_URL}/api/reservations/${id}/cancel`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({})
+      body: JSON.stringify({}),
     })
-    .then(async (res) => {
-      if(res.status === 401){
-        handleLogOut();
-        throw new Error("Oturum süresi doldu, tekrar giriş yap");
-      }
-      if(!res.ok){
-        const message = await res.text();
-        throw new Error(message);
-      }
-      
-      setReservationMessage("Rezervasyon iptal edildi.");
-      handleMyReservations();
-    })
-    .catch((err) => {
-      setReservationMessage(err.message);
-    });
+      .then(async (res) => {
+        if (res.status === 401) {
+          handleLogOut();
+          throw new Error("Oturum süresi doldu, tekrar giriş yap");
+        }
+        if (!res.ok) {
+          const message = await res.text();
+          throw new Error(message);
+        }
+
+        setReservationMessage("Rezervasyon iptal edildi.");
+        handleMyReservations();
+      })
+      .catch((err) => {
+        setReservationMessage(err.message);
+      });
   }
-  
-useEffect(() => {
-          fetch(`${API_URL}/api/facilities`)
-          .then((res) => {
-            if(!res.ok){
-              throw new Error("Tesisler yüklenmedi");
-            }
-            return res.json();
-          })
-          .then((data) => setFacilities(data))
-          .catch((err) => {
-            setError(err.message);
-          })
-          .finally(()=>{
-            setLoading(false);
-          })
-        }, []);
 
-        useEffect(() => {
-          if(!selectedPitch) return;
-          fetch(`${API_URL}/api/pitches/${selectedPitch.id}/availability?date=${selectedDate}`)
-          .then((res) => {
-            if(!res.ok){
-              throw new Error("Saatler yüklenmedi");
-            }
-            return res.json();
-          })
-          .then((data) => {
-            console.log(data);
-            setAvailability(data);
-          })
-          .catch((err) => {
-            setError(err.message);
-          })
-        }, [selectedPitch, selectedDate, refreshKey]);
+  useEffect(() => {
+    fetch(`${API_URL}/api/facilities`)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Tesisler yüklenmedi");
+        }
+        return res.json();
+      })
+      .then((data) => setFacilities(data))
+      .catch((err) => {
+        setError(err.message);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
 
-        if(loading) return <p>Yükleniyor...</p>
-        if(error) return <p>{error}</p>
-        
-        const today = formatDate(new Date());
+  useEffect(() => {
+    if (!selectedPitch) return;
+    fetch(
+      `${API_URL}/api/pitches/${selectedPitch.id}/availability?date=${selectedDate}`,
+    )
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Saatler yüklenmedi");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        console.log(data);
+        setAvailability(data);
+      })
+      .catch((err) => {
+        setError(err.message);
+      });
+  }, [selectedPitch, selectedDate, refreshKey]);
 
-        const tomorrowDate = new Date();
-        tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-        const tomorrow = formatDate(tomorrowDate);
+  if (loading) return <p>Yükleniyor...</p>;
+  if (error) return <p>{error}</p>;
 
-        const dayAfterDate = new Date();
-        dayAfterDate.setDate(dayAfterDate.getDate() +2);
-        const dayAfter = formatDate(dayAfterDate);
+  const today = formatDate(new Date());
 
-        const dates = [today, tomorrow, dayAfter];
+  const tomorrowDate = new Date();
+  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+  const tomorrow = formatDate(tomorrowDate);
 
+  const dayAfterDate = new Date();
+  dayAfterDate.setDate(dayAfterDate.getDate() + 2);
+  const dayAfter = formatDate(dayAfterDate);
+
+  const dates = [today, tomorrow, dayAfter];
 
   return (
-      <section id="center">
+    <section id="center">
+      <header className="header">
+        <h1>HalıSaha</h1>
 
-        <div>
-          <h1>HalıSaha'ya Hoş Geldin</h1>
-        </div>
+        {token ? (
+          <div className="header-actions">
+            <button type="button" onClick={handleMyReservations}>
+              Rezervasyonlarım
+            </button>
+            <button type="button" onClick={handleLogOut}>
+              Çıkış yap
+            </button>
+          </div>
+        ) : (
+          <div className="header-actions">
+            <input
+              type="email"
+              placeholder="E-posta"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <input
+              type="password"
+              placeholder="Şifre"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button type="button" onClick={handleLogin}>
+              Giriş yap
+            </button>
+            {loginError && <p>{loginError}</p>}
+          </div>
+        )}
+      </header>
 
-        <div>
-          <h2>Tesisler</h2>
-          <p>Seçili: {selectedFacility?.name}</p>
-          <p>Seçili Saha: {selectedPitch?.name}</p>
-        </div>
+      <div>
+        <h2>Tesisler</h2>
+        <p>Seçili: {selectedFacility?.name}</p>
+        <p>Seçili Saha: {selectedPitch?.name}</p>
+      </div>
 
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}></input> 
-
-        <button type="button" onClick={handleLogin}>
-          Giriş yap
-        </button>
-        {loginError && <p>{loginError}</p>}
-        {token && <button onClick={handleLogOut}>Çıkış yap</button>}
-        {token && <button onClick={handleMyReservations}>Rezervasyonlarım</button>}
-
-        <p>{token ? "Giriş yaptı" : "Giriş yapılmadı"}</p>
-
-        {myReservations && myReservations.map((r) => {
+      {myReservations &&
+        myReservations.map((r) => {
           const parts = r.startTime.split("T");
           const date = parts[0];
-          const time = parts[1].slice(0,5);
+          const time = parts[1].slice(0, 5);
 
           const dateParts = date.split("-");
           const formattedDate = `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}`;
 
           return (
-          <div key={r.id} className="card">
-            <p>{formattedDate} {time} - {r.price ? `${r.price} TL` : "Fiyat yok"}  - {" "}
-              {reservationStatusText[r.status]}</p>
-            {r.status === "Pending" && (
-              <button type="button" onClick={() => handleCancel(r.id)}>
-                İptal et
-              </button>
-            )}
-          </div>
-          )
+            <div key={r.id} className="card">
+              <p>
+                {formattedDate} {time} -{" "}
+                {r.price ? `${r.price} TL` : "Fiyat yok"} -{" "}
+                {reservationStatusText[r.status]}
+              </p>
+              {r.status === "Pending" && (
+                <button type="button" onClick={() => handleCancel(r.id)}>
+                  İptal et
+                </button>
+              )}
+            </div>
+          );
         })}
 
-        {facilities.map((x) => (
-          <div key={x.id} className="card" onClick={() => {
+      {facilities.map((x) => (
+        <div
+          key={x.id}
+          className="card"
+          onClick={() => {
             setSelectedFacility(x);
             setSelectedPitch(null);
             setAvailability(null);
+          }}
+        >
+          <p>
+            {x.name} - {x.district}
+          </p>
+        </div>
+      ))}
 
-          }}>
-            <p>{x.name} - {x.district}</p>
+      {selectedFacility &&
+        selectedFacility.pitches.map((p) => (
+          <PitchCard
+            key={p.id}
+            name={p.name}
+            isIndoor={p.isIndoor}
+            onClick={() => {
+              setSelectedPitch(p);
+            }}
+          />
+        ))}
+
+      {dates.map((d) => (
+        <button
+          key={d}
+          onClick={() => {
+            setSelectedDate(d);
+          }}
+          style={{ fontWeight: d === selectedDate ? "bold" : "normal" }}
+        >
+          {d}
+        </button>
+      ))}
+
+      {reservationMessage && <p>{reservationMessage}</p>}
+
+      {availability &&
+        availability.slots.map((s) => (
+          <div key={s.startTime} className="card">
+            <p>
+              {s.startTime.slice(0, 5)} - {s.price} TL - {statusText[s.status]}
+            </p>
+            {s.status === "Available" && (
+              <button type="button" onClick={() => handleReserve(s)}>
+                Rezerve et
+              </button>
+            )}{" "}
           </div>
         ))}
-
-        {selectedFacility && selectedFacility.pitches.map((p) =>( <PitchCard key={p.id} name={p.name} isIndoor={p.isIndoor} onClick={() => {setSelectedPitch(p)}} />))}
-
-        {dates.map((d) => (
-          <button key={d} onClick={() => {setSelectedDate(d)}} style={{ fontWeight: d === selectedDate ? "bold" : "normal"}}>
-            {d}
-          </button>
-        ))}
-
-        {reservationMessage && <p>{reservationMessage}</p>}
-
-        {availability && availability.slots.map((s) => (  <div key={s.startTime} className="card">
-          <p>{s.startTime.slice(0, 5)} - {s.price} TL - {statusText[s.status]}</p>
-          {s.status === "Available" && (
-            <button type="button" onClick={() => handleReserve(s)}>
-              Rezerve et
-            </button>
-          )} </div>))}
-          {availability && availability.slots.length === 0 &&(<p>Bu gün için müsait saat yok</p>)}
-      </section>
-      
+      {availability && availability.slots.length === 0 && (
+        <p>Bu gün için müsait saat yok</p>
+      )}
+    </section>
   );
 }
 
