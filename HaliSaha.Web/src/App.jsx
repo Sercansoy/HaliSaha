@@ -239,96 +239,101 @@ function App() {
           </div>
         )}
       </header>
-
-      <div>
-        <h2>Tesisler</h2>
-        <p>Seçili: {selectedFacility?.name}</p>
-        <p>Seçili Saha: {selectedPitch?.name}</p>
-      </div>
-
-      {myReservations &&
-        myReservations.map((r) => {
-          const parts = r.startTime.split("T");
-          const date = parts[0];
-          const time = parts[1].slice(0, 5);
-
-          const dateParts = date.split("-");
-          const formattedDate = `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}`;
-
-          return (
-            <div key={r.id} className="card">
-              <p>
-                {formattedDate} {time} -{" "}
-                {r.price ? `${r.price} TL` : "Fiyat yok"} -{" "}
-                {reservationStatusText[r.status]}
-              </p>
-              {r.status === "Pending" && (
-                <button type="button" onClick={() => handleCancel(r.id)}>
-                  İptal et
-                </button>
-              )}
-            </div>
-          );
-        })}
-
-      {facilities.map((x) => (
-        <div
-          key={x.id}
-          className="card"
-          onClick={() => {
-            setSelectedFacility(x);
-            setSelectedPitch(null);
-            setAvailability(null);
-          }}
-        >
-          <p>
-            {x.name} - {x.district}
-          </p>
+      <main className="content">
+        <div>
+          <h2>Tesisler</h2>
         </div>
-      ))}
 
-      {selectedFacility &&
-        selectedFacility.pitches.map((p) => (
-          <PitchCard
-            key={p.id}
-            name={p.name}
-            isIndoor={p.isIndoor}
+        {myReservations &&
+          myReservations.map((r) => {
+            const parts = r.startTime.split("T");
+            const date = parts[0];
+            const time = parts[1].slice(0, 5);
+
+            const dateParts = date.split("-");
+            const formattedDate = `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}`;
+
+            return (
+              <div key={r.id} className="card">
+                <p>
+                  {formattedDate} {time} -{" "}
+                  {r.price ? `${r.price} TL` : "Fiyat yok"} -{" "}
+                  {reservationStatusText[r.status]}
+                </p>
+                {r.status === "Pending" && (
+                  <button type="button" onClick={() => handleCancel(r.id)}>
+                    İptal et
+                  </button>
+                )}
+              </div>
+            );
+          })}
+
+        {facilities.map((x) => (
+          <div
+            key={x.id}
+            className={
+              x.id === selectedFacility?.id
+                ? "card clickable selected"
+                : "card clickable"
+            }
             onClick={() => {
-              setSelectedPitch(p);
+              setSelectedFacility(x);
+              setSelectedPitch(null);
+              setAvailability(null);
             }}
-          />
-        ))}
-
-      {dates.map((d) => (
-        <button
-          key={d}
-          onClick={() => {
-            setSelectedDate(d);
-          }}
-          style={{ fontWeight: d === selectedDate ? "bold" : "normal" }}
-        >
-          {d}
-        </button>
-      ))}
-
-      {reservationMessage && <p>{reservationMessage}</p>}
-
-      {availability &&
-        availability.slots.map((s) => (
-          <div key={s.startTime} className="card">
+          >
             <p>
-              {s.startTime.slice(0, 5)} - {s.price} TL - {statusText[s.status]}
+              {x.name} - {x.district}
             </p>
-            {s.status === "Available" && (
-              <button type="button" onClick={() => handleReserve(s)}>
-                Rezerve et
-              </button>
-            )}{" "}
           </div>
         ))}
-      {availability && availability.slots.length === 0 && (
-        <p>Bu gün için müsait saat yok</p>
-      )}
+
+        {selectedFacility &&
+          selectedFacility.pitches.map((p) => (
+            <PitchCard
+              key={p.id}
+              name={p.name}
+              isIndoor={p.isIndoor}
+              isSelected={p.id === selectedPitch?.id}
+              onClick={() => {
+                setSelectedPitch(p);
+              }}
+            />
+          ))}
+
+        {dates.map((d) => (
+          <button
+            key={d}
+            onClick={() => {
+              setSelectedDate(d);
+            }}
+            style={{ fontWeight: d === selectedDate ? "bold" : "normal" }}
+          >
+            {d}
+          </button>
+        ))}
+
+        {reservationMessage && <p>{reservationMessage}</p>}
+
+        {availability &&
+          availability.slots.map((s) => (
+            <div key={s.startTime} className="card">
+              <p>
+                {s.startTime.slice(0, 5)} - {s.price} TL -{" "}
+                {statusText[s.status]}
+              </p>
+              {s.status === "Available" && (
+                <button type="button" onClick={() => handleReserve(s)}>
+                  Rezerve et
+                </button>
+              )}{" "}
+            </div>
+          ))}
+        {availability && availability.slots.length === 0 && (
+          <p>Bu gün için müsait saat yok</p>
+        )}
+      </main>
     </section>
   );
 }

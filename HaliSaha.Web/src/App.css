@@ -36,3 +36,29 @@
     border: none;
     border-radius: 8px;
 }
+
+.content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.card p {
+  margin: 4px 0;
+}
+
+.clickable{
+    cursor: pointer;
+}
+
+.selected{
+    border: 2px solid var(--green);
+}
