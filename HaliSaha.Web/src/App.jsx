@@ -320,20 +320,30 @@ function App() {
 
         {reservationMessage && <p>{reservationMessage}</p>}
 
-        {availability &&
-          availability.slots.map((s) => (
-            <div key={s.startTime} className="card">
-              <p>
-                {s.startTime.slice(0, 5)} - {s.price} TL -{" "}
-                {statusText[s.status]}
-              </p>
-              {s.status === "Available" && (
-                <button type="button" onClick={() => handleReserve(s)}>
-                  Rezerve et
-                </button>
-              )}{" "}
-            </div>
-          ))}
+        {availability && (
+          <div className="slot-list">
+            {availability.slots.map((s) => (
+              <div
+                key={s.startTime}
+                className={s.status === "Available" ? "card" : "card passive"}
+              >
+                <p>
+                  {s.startTime.slice(0, 5)} - {s.price} TL -{" "}
+                  {statusText[s.status]}
+                </p>
+                {s.status === "Available" && (
+                  <button
+                    type="button"
+                    className="reserve-button"
+                    onClick={() => handleReserve(s)}
+                  >
+                    Rezerve et
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
         {availability && availability.slots.length === 0 && (
           <p>Bu gün için müsait saat yok</p>
         )}

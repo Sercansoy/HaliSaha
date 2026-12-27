@@ -72,7 +72,29 @@
   cursor: pointer;
 }
 
-.active {
+.date-button.active {
+  background: var(--green);
+  color: white;
+}
+
+.slot-list{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.passive{
+    opacity: 0.5;
+}
+
+.reserve-button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
   background: var(--green);
   color: white;
 }
