@@ -204,6 +204,8 @@ function App() {
 
   const dates = [today, tomorrow, dayAfter];
 
+  const dateLabels = ["Bugün", "Yarın", "Öbür gün"];
+
   return (
     <section id="center">
       <header className="header">
@@ -302,15 +304,17 @@ function App() {
             />
           ))}
 
-        {dates.map((d) => (
+        {dates.map((d, index) => (
           <button
             key={d}
             onClick={() => {
               setSelectedDate(d);
             }}
-            style={{ fontWeight: d === selectedDate ? "bold" : "normal" }}
+            className={
+              d === selectedDate ? "date-button active" : "date-button"
+            }
           >
-            {d}
+            {dateLabels[index]}
           </button>
         ))}
 

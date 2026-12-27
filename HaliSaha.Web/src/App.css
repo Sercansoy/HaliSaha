@@ -62,3 +62,17 @@
 .selected{
     border: 2px solid var(--green);
 }
+
+.date-button {
+  padding: 8px 16px;
+  margin-right: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  cursor: pointer;
+}
+
+.active {
+  background: var(--green);
+  color: white;
+}
