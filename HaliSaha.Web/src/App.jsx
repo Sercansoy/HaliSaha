@@ -314,19 +314,20 @@ function App() {
             />
           ))}
 
-        {dates.map((d, index) => (
-          <button
-            key={d}
-            onClick={() => {
-              setSelectedDate(d);
-            }}
-            className={
-              d === selectedDate ? "date-button active" : "date-button"
-            }
-          >
-            {dateLabels[index]}
-          </button>
-        ))}
+        {selectedPitch &&
+          dates.map((d, index) => (
+            <button
+              key={d}
+              onClick={() => {
+                setSelectedDate(d);
+              }}
+              className={
+                d === selectedDate ? "date-button active" : "date-button"
+              }
+            >
+              {dateLabels[index]}
+            </button>
+          ))}
 
         {reservationMessage && <p>{reservationMessage}</p>}
 
