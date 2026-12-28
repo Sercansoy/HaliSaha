@@ -242,10 +242,7 @@ function App() {
         )}
       </header>
       <main className="content">
-        <div>
-          <h2>Tesisler</h2>
-        </div>
-
+        {myReservations && <h2>Rezervasyonlarım</h2>}
         {myReservations &&
           myReservations.map((r) => {
             const parts = r.startTime.split("T");
@@ -278,6 +275,10 @@ function App() {
               </div>
             );
           })}
+
+        <div>
+          <h2>Tesisler</h2>
+        </div>
 
         {facilities.map((x) => (
           <div
