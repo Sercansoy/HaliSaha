@@ -256,14 +256,22 @@ function App() {
             const formattedDate = `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}`;
 
             return (
-              <div key={r.id} className="card">
-                <p>
-                  {formattedDate} {time} -{" "}
-                  {r.price ? `${r.price} TL` : "Fiyat yok"} -{" "}
-                  {reservationStatusText[r.status]}
+              <div
+                key={r.id}
+                className={r.status === "Cancelled" ? "card passive" : "card"}
+              >
+                <p className="slot-time">
+                  {formattedDate} {time}
                 </p>
+                <p>{r.price ? `${r.price} TL` : "Fiyat yok"}</p>
+                <p className="slot-status">{reservationStatusText[r.status]}</p>
+
                 {r.status === "Pending" && (
-                  <button type="button" onClick={() => handleCancel(r.id)}>
+                  <button
+                    type="button"
+                    className="cancel-button"
+                    onClick={() => handleCancel(r.id)}
+                  >
                     İptal et
                   </button>
                 )}
