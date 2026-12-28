@@ -63,6 +63,7 @@ function App() {
   function handleLogOut() {
     setToken(null);
     localStorage.removeItem("token");
+    setMyReservations(null);
   }
 
   function handleReserve(slot) {
