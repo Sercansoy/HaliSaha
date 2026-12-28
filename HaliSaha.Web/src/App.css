@@ -98,3 +98,12 @@
   background: var(--green);
   color: white;
 }
+
+.slot-time{
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.slot-status{
+  font-size: 13px;
+}

@@ -327,10 +327,9 @@ function App() {
                 key={s.startTime}
                 className={s.status === "Available" ? "card" : "card passive"}
               >
-                <p>
-                  {s.startTime.slice(0, 5)} - {s.price} TL -{" "}
-                  {statusText[s.status]}
-                </p>
+                <p className="slot-time"> {s.startTime.slice(0, 5)}</p>
+                <p> {s.price} TL</p>
+                <p className="slot-status"> {statusText[s.status]}</p>
                 {s.status === "Available" && (
                   <button
                     type="button"
