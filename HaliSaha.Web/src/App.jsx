@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router";
 import "./App.css";
 import PitchCard from "./PitchCard";
 
@@ -42,6 +43,8 @@ function App() {
   const [fullName, setFullName] = useState("");
   const [registerError, setRegisterError] = useState(null);
   const [passwordAgain, setPasswordAgain] = useState("");
+  const page = useLocation().pathname;
+  const navigate = useNavigate();
 
   function handleLogin() {
     fetch(`${API_URL}/api/auth/login`, {
@@ -222,6 +225,12 @@ function App() {
       });
   }, [selectedPitch, selectedDate, refreshKey]);
 
+  useEffect(() => {
+    if (page === "/rezervasyonlarim" && token) {
+      handleMyReservations();
+    }
+  }, [page, token]);
+
   if (loading) return <p>Yükleniyor...</p>;
   if (error) return <p>{error}</p>;
 
@@ -246,7 +255,15 @@ function App() {
 
         {token ? (
           <div className="header-actions">
-            <button type="button" onClick={handleMyReservations}>
+            <button type="button" onClick={() => navigate("/")}>
+              Ana sayfa
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                navigate("/rezervasyonlarim");
+              }}
+            >
               Rezervasyonlarım
             </button>
             <button type="button" onClick={handleLogOut}>
@@ -285,8 +302,12 @@ function App() {
         )}
       </header>
       <main className="content">
-        {myReservations && <h2>Rezervasyonlarım</h2>}
-        {myReservations &&
+        {reservationMessage && <p>{reservationMessage}</p>}
+        {page === "/rezervasyonlarim" && myReservations && (
+          <h2>Rezervasyonlarım</h2>
+        )}
+        {page === "/rezervasyonlarim" &&
+          myReservations &&
           myReservations.map((r) => {
             const parts = r.startTime.split("T");
             const date = parts[0];
@@ -319,85 +340,89 @@ function App() {
             );
           })}
 
-        <div>
-          <h2>Tesisler</h2>
-        </div>
+        {page === "/" && (
+          <>
+            <div>
+              <h2>Tesisler</h2>
+            </div>
 
-        {facilities.map((x) => (
-          <div
-            key={x.id}
-            className={
-              x.id === selectedFacility?.id
-                ? "card clickable selected"
-                : "card clickable"
-            }
-            onClick={() => {
-              setSelectedFacility(x);
-              setSelectedPitch(null);
-              setAvailability(null);
-            }}
-          >
-            <p>
-              {x.name} - {x.district}
-            </p>
-          </div>
-        ))}
-
-        {selectedFacility &&
-          selectedFacility.pitches.map((p) => (
-            <PitchCard
-              key={p.id}
-              name={p.name}
-              isIndoor={p.isIndoor}
-              isSelected={p.id === selectedPitch?.id}
-              onClick={() => {
-                setSelectedPitch(p);
-              }}
-            />
-          ))}
-
-        {selectedPitch &&
-          dates.map((d, index) => (
-            <button
-              key={d}
-              onClick={() => {
-                setSelectedDate(d);
-              }}
-              className={
-                d === selectedDate ? "date-button active" : "date-button"
-              }
-            >
-              {dateLabels[index]}
-            </button>
-          ))}
-
-        {reservationMessage && <p>{reservationMessage}</p>}
-
-        {availability && (
-          <div className="slot-list">
-            {availability.slots.map((s) => (
+            {facilities.map((x) => (
               <div
-                key={s.startTime}
-                className={s.status === "Available" ? "card" : "card passive"}
+                key={x.id}
+                className={
+                  x.id === selectedFacility?.id
+                    ? "card clickable selected"
+                    : "card clickable"
+                }
+                onClick={() => {
+                  setSelectedFacility(x);
+                  setSelectedPitch(null);
+                  setAvailability(null);
+                }}
               >
-                <p className="slot-time"> {s.startTime.slice(0, 5)}</p>
-                <p> {s.price} TL</p>
-                <p className="slot-status"> {statusText[s.status]}</p>
-                {s.status === "Available" && (
-                  <button
-                    type="button"
-                    className="reserve-button"
-                    onClick={() => handleReserve(s)}
-                  >
-                    Rezerve et
-                  </button>
-                )}
+                <p>
+                  {x.name} - {x.district}
+                </p>
               </div>
             ))}
-          </div>
-        )}
-        {availability && availability.slots.length === 0 && (
-          <p>Bu gün için müsait saat yok</p>
+
+            {selectedFacility &&
+              selectedFacility.pitches.map((p) => (
+                <PitchCard
+                  key={p.id}
+                  name={p.name}
+                  isIndoor={p.isIndoor}
+                  isSelected={p.id === selectedPitch?.id}
+                  onClick={() => {
+                    setSelectedPitch(p);
+                  }}
+                />
+              ))}
+
+            {selectedPitch &&
+              dates.map((d, index) => (
+                <button
+                  key={d}
+                  onClick={() => {
+                    setSelectedDate(d);
+                  }}
+                  className={
+                    d === selectedDate ? "date-button active" : "date-button"
+                  }
+                >
+                  {dateLabels[index]}
+                </button>
+              ))}
+
+            {availability && (
+              <div className="slot-list">
+                {availability.slots.map((s) => (
+                  <div
+                    key={s.startTime}
+                    className={
+                      s.status === "Available" ? "card" : "card passive"
+                    }
+                  >
+                    <p className="slot-time"> {s.startTime.slice(0, 5)}</p>
+                    <p> {s.price} TL</p>
+                    <p className="slot-status"> {statusText[s.status]}</p>
+                    {s.status === "Available" && (
+                      <button
+                        type="button"
+                        className="reserve-button"
+                        onClick={() => handleReserve(s)}
+                      >
+                        Rezerve et
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {availability && availability.slots.length === 0 && (
+              <p>Bu gün için müsait saat yok</p>
+            )}
+          </>
         )}
       </main>
       {isRegister && (
