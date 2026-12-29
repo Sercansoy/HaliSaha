@@ -99,6 +99,8 @@ function App() {
     setToken(null);
     localStorage.removeItem("token");
     setMyReservations(null);
+    setPassword("");
+    navigate("/");
   }
 
   function handleReserve(slot) {
@@ -127,8 +129,7 @@ function App() {
         }
         return res.json();
       })
-      .then((data) => {
-        console.log(data);
+      .then(() => {
         setReservationMessage("Rezervasyon alındı.");
         setRefreshKey(refreshKey + 1);
       })
@@ -153,7 +154,6 @@ function App() {
         return res.json();
       })
       .then((data) => {
-        console.log(data);
         setMyReservations(data);
       })
       .catch((err) => {
@@ -217,7 +217,6 @@ function App() {
         return res.json();
       })
       .then((data) => {
-        console.log(data);
         setAvailability(data);
       })
       .catch((err) => {
