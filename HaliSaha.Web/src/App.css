@@ -117,3 +117,28 @@
   background: white;
   color: red;
 }
+
+.overlay{
+  position: fixed;
+  inset: 0;
+  background: rgba(6,28,17,0.66);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal{
+  width: 400px;
+  padding: 28px;
+  border-radius: 20px;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal input{
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}

@@ -38,6 +38,9 @@ function App() {
   const [reservationMessage, setReservationMessage] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [myReservations, setMyReservations] = useState(null);
+  const [isRegister, setIsRegister] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [registerError, setRegisterError] = useState(null);
 
   function handleLogin() {
     fetch(`${API_URL}/api/auth/login`, {
@@ -60,6 +63,29 @@ function App() {
         setLoginError(err.message);
       });
   }
+
+  function handleRegister() {
+    fetch(`${API_URL}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fullName, email, password }),
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          const problem = await res.json();
+          throw new Error(
+            problem.detail ||
+              "Bilgileri kontrol et, şifre en az 8 karakter olmalı",
+          );
+        }
+        setIsRegister(false);
+        handleLogin();
+      })
+      .catch((err) => {
+        setRegisterError(err.message);
+      });
+  }
+
   function handleLogOut() {
     setToken(null);
     localStorage.removeItem("token");
@@ -238,6 +264,16 @@ function App() {
             <button type="button" onClick={handleLogin}>
               Giriş yap
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsRegister(true);
+                setRegisterError(null);
+              }}
+            >
+              Kayıt ol
+            </button>
             {loginError && <p>{loginError}</p>}
           </div>
         )}
@@ -358,6 +394,43 @@ function App() {
           <p>Bu gün için müsait saat yok</p>
         )}
       </main>
+      {isRegister && (
+        <div className="overlay">
+          <div className="modal">
+            <h2>Kayıt ol</h2>
+
+            <input
+              type="text"
+              placeholder="Ad Soyad"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
+            <input
+              type="email"
+              placeholder="E-posta"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <input
+              type="password"
+              placeholder="Şifre (en az 8 karakter)"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            {registerError && <p>{registerError}</p>}
+            <button
+              type="button"
+              className="reserve-button"
+              onClick={handleRegister}
+            >
+              Kayıt ol
+            </button>
+            <button type="button" onClick={() => setIsRegister(false)}>
+              Kapat
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
