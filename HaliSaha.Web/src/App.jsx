@@ -41,6 +41,7 @@ function App() {
   const [isRegister, setIsRegister] = useState(false);
   const [fullName, setFullName] = useState("");
   const [registerError, setRegisterError] = useState(null);
+  const [passwordAgain, setPasswordAgain] = useState("");
 
   function handleLogin() {
     fetch(`${API_URL}/api/auth/login`, {
@@ -65,6 +66,11 @@ function App() {
   }
 
   function handleRegister() {
+    if (password !== passwordAgain) {
+      setRegisterError("Şifreler aynı değil");
+      return;
+    }
+
     fetch(`${API_URL}/api/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -416,6 +422,12 @@ function App() {
               placeholder="Şifre (en az 8 karakter)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+            />
+            <input
+              type="password"
+              placeholder="Şifre tekrar"
+              value={passwordAgain}
+              onChange={(e) => setPasswordAgain(e.target.value)}
             />
             {registerError && <p>{registerError}</p>}
             <button
