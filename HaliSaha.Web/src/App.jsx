@@ -4,6 +4,8 @@ import "./App.css";
 import PitchCard from "./PitchCard";
 import SlotCard from "./SlotCard";
 import FacilityCard from "./FacilityCard";
+import formatDate from "./formatDate";
+import DateButtons from "./DateButtons";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -12,14 +14,6 @@ const reservationStatusText = {
   Confirmed: "Onaylandı",
   Cancelled: "İptal edildi",
 };
-
-function formatDate(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
 
 function App() {
   const [facilities, setFacilities] = useState([]);
@@ -230,20 +224,6 @@ function App() {
   if (loading) return <p>Yükleniyor...</p>;
   if (error) return <p>{error}</p>;
 
-  const today = formatDate(new Date());
-
-  const tomorrowDate = new Date();
-  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-  const tomorrow = formatDate(tomorrowDate);
-
-  const dayAfterDate = new Date();
-  dayAfterDate.setDate(dayAfterDate.getDate() + 2);
-  const dayAfter = formatDate(dayAfterDate);
-
-  const dates = [today, tomorrow, dayAfter];
-
-  const dateLabels = ["Bugün", "Yarın", "Öbür gün"];
-
   return (
     <section id="center">
       <header className="header">
@@ -372,20 +352,12 @@ function App() {
                 />
               ))}
 
-            {selectedPitch &&
-              dates.map((d, index) => (
-                <button
-                  key={d}
-                  onClick={() => {
-                    setSelectedDate(d);
-                  }}
-                  className={
-                    d === selectedDate ? "date-button active" : "date-button"
-                  }
-                >
-                  {dateLabels[index]}
-                </button>
-              ))}
+            {selectedPitch && (
+              <DateButtons
+                selectedDate={selectedDate}
+                onSelect={setSelectedDate}
+              />
+            )}
 
             {availability && (
               <div className="slot-list">
