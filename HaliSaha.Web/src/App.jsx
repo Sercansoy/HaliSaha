@@ -314,11 +314,14 @@ function App() {
 
             const dateParts = date.split("-");
             const formattedDate = `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}`;
+            const isPast = new Date(r.startTime) < new Date();
 
             return (
               <div
                 key={r.id}
-                className={r.status === "Cancelled" ? "card passive" : "card"}
+                className={
+                  r.status === "Cancelled" || isPast ? "card passive" : "card"
+                }
               >
                 <p className="slot-time">
                   {formattedDate} {time}
@@ -326,7 +329,7 @@ function App() {
                 <p>{r.price ? `${r.price} TL` : "Fiyat yok"}</p>
                 <p className="slot-status">{reservationStatusText[r.status]}</p>
 
-                {r.status === "Pending" && (
+                {r.status === "Pending" && !isPast && (
                   <button
                     type="button"
                     className="cancel-button"
