@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import "./App.css";
 import PitchCard from "./PitchCard";
 import SlotCard from "./SlotCard";
+import FacilityCard from "./FacilityCard";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -345,23 +346,17 @@ function App() {
             </div>
 
             {facilities.map((x) => (
-              <div
+              <FacilityCard
                 key={x.id}
-                className={
-                  x.id === selectedFacility?.id
-                    ? "card clickable selected"
-                    : "card clickable"
-                }
+                name={x.name}
+                district={x.district}
+                isSelected={x.id === selectedFacility?.id}
                 onClick={() => {
                   setSelectedFacility(x);
                   setSelectedPitch(null);
                   setAvailability(null);
                 }}
-              >
-                <p>
-                  {x.name} - {x.district}
-                </p>
-              </div>
+              />
             ))}
 
             {selectedFacility &&
