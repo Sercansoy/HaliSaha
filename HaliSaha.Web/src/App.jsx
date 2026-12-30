@@ -6,14 +6,9 @@ import SlotCard from "./SlotCard";
 import FacilityCard from "./FacilityCard";
 import formatDate from "./formatDate";
 import DateButtons from "./DateButtons";
+import ReservationCard from "./ReservationCard";
 
 const API_URL = import.meta.env.VITE_API_URL;
-
-const reservationStatusText = {
-  Pending: "Beklemede",
-  Confirmed: "Onaylandı",
-  Cancelled: "İptal edildi",
-};
 
 function App() {
   const [facilities, setFacilities] = useState([]);
@@ -284,40 +279,13 @@ function App() {
         )}
         {page === "/rezervasyonlarim" &&
           myReservations &&
-          myReservations.map((r) => {
-            const parts = r.startTime.split("T");
-            const date = parts[0];
-            const time = parts[1].slice(0, 5);
-
-            const dateParts = date.split("-");
-            const formattedDate = `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}`;
-            const isPast = new Date(r.startTime) < new Date();
-
-            return (
-              <div
-                key={r.id}
-                className={
-                  r.status === "Cancelled" || isPast ? "card passive" : "card"
-                }
-              >
-                <p className="slot-time">
-                  {formattedDate} {time}
-                </p>
-                <p>{r.price ? `${r.price} TL` : "Fiyat yok"}</p>
-                <p className="slot-status">{reservationStatusText[r.status]}</p>
-
-                {r.status === "Pending" && !isPast && (
-                  <button
-                    type="button"
-                    className="cancel-button"
-                    onClick={() => handleCancel(r.id)}
-                  >
-                    İptal et
-                  </button>
-                )}
-              </div>
-            );
-          })}
+          myReservations.map((r) => (
+            <ReservationCard
+              key={r.id}
+              reservation={r}
+              onCancel={handleCancel}
+            />
+          ))}
 
         {page === "/" && (
           <>
