@@ -2,14 +2,10 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
 import "./App.css";
 import PitchCard from "./PitchCard";
+import SlotCard from "./SlotCard";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-const statusText = {
-  Available: "Müsait",
-  Booked: "Dolu",
-  Past: "Geçmiş",
-};
 const reservationStatusText = {
   Pending: "Beklemede",
   Confirmed: "Onaylandı",
@@ -399,25 +395,11 @@ function App() {
             {availability && (
               <div className="slot-list">
                 {availability.slots.map((s) => (
-                  <div
+                  <SlotCard
                     key={s.startTime}
-                    className={
-                      s.status === "Available" ? "card" : "card passive"
-                    }
-                  >
-                    <p className="slot-time"> {s.startTime.slice(0, 5)}</p>
-                    <p> {s.price} TL</p>
-                    <p className="slot-status"> {statusText[s.status]}</p>
-                    {s.status === "Available" && (
-                      <button
-                        type="button"
-                        className="reserve-button"
-                        onClick={() => handleReserve(s)}
-                      >
-                        Rezerve et
-                      </button>
-                    )}
-                  </div>
+                    slot={s}
+                    onReserve={handleReserve}
+                  />
                 ))}
               </div>
             )}
