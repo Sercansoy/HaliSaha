@@ -15,7 +15,9 @@ export default function Header({
 
   return (
     <header className="header">
-      <h1>HalıSaha</h1>
+      <h1>
+        Halı<span>Saha</span>
+      </h1>
 
       {token ? (
         <div className="header-actions">
