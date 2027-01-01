@@ -47,7 +47,7 @@ export default function Header({
             value={password}
             onChange={(e) => onPasswordChange(e.target.value)}
           />
-          <button type="button" onClick={onLogin}>
+          <button type="button" onClick={onLogin} className="primary-button">
             Giriş yap
           </button>
 

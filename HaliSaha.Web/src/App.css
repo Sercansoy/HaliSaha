@@ -45,6 +45,12 @@
     border-radius: 8px;
 }
 
+.header .primary-button{
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
 .header-nav{
   display: flex;
   gap: 8px;
