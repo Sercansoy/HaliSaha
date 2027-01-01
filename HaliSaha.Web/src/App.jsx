@@ -8,6 +8,7 @@ import formatDate from "./formatDate";
 import DateButtons from "./DateButtons";
 import ReservationCard from "./ReservationCard";
 import Header from "./Header";
+import RegisterModal from "./RegisterModal";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -309,47 +310,19 @@ function App() {
         )}
       </main>
       {isRegister && (
-        <div className="overlay">
-          <div className="modal">
-            <h2>Kayıt ol</h2>
-
-            <input
-              type="text"
-              placeholder="Ad Soyad"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-            />
-            <input
-              type="email"
-              placeholder="E-posta"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <input
-              type="password"
-              placeholder="Şifre (en az 8 karakter)"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <input
-              type="password"
-              placeholder="Şifre tekrar"
-              value={passwordAgain}
-              onChange={(e) => setPasswordAgain(e.target.value)}
-            />
-            {registerError && <p>{registerError}</p>}
-            <button
-              type="button"
-              className="reserve-button"
-              onClick={handleRegister}
-            >
-              Kayıt ol
-            </button>
-            <button type="button" onClick={() => setIsRegister(false)}>
-              Kapat
-            </button>
-          </div>
-        </div>
+        <RegisterModal
+          fullName={fullName}
+          email={email}
+          password={password}
+          passwordAgain={passwordAgain}
+          error={registerError}
+          onFullNameChange={setFullName}
+          onEmailChange={setEmail}
+          onPasswordChange={setPassword}
+          onPasswordAgainChange={setPasswordAgain}
+          onRegister={handleRegister}
+          onClose={() => setIsRegister(false)}
+        />
       )}
     </section>
   );
