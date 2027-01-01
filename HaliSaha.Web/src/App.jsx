@@ -7,6 +7,7 @@ import FacilityCard from "./FacilityCard";
 import formatDate from "./formatDate";
 import DateButtons from "./DateButtons";
 import ReservationCard from "./ReservationCard";
+import Header from "./Header";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -221,57 +222,20 @@ function App() {
 
   return (
     <section id="center">
-      <header className="header">
-        <h1>HalıSaha</h1>
-
-        {token ? (
-          <div className="header-actions">
-            <button type="button" onClick={() => navigate("/")}>
-              Ana sayfa
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                navigate("/rezervasyonlarim");
-              }}
-            >
-              Rezervasyonlarım
-            </button>
-            <button type="button" onClick={handleLogOut}>
-              Çıkış yap
-            </button>
-          </div>
-        ) : (
-          <div className="header-actions">
-            <input
-              type="email"
-              placeholder="E-posta"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <input
-              type="password"
-              placeholder="Şifre"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <button type="button" onClick={handleLogin}>
-              Giriş yap
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setIsRegister(true);
-                setRegisterError(null);
-              }}
-            >
-              Kayıt ol
-            </button>
-            {loginError && <p>{loginError}</p>}
-          </div>
-        )}
-      </header>
+      <Header
+        token={token}
+        email={email}
+        password={password}
+        loginError={loginError}
+        onEmailChange={setEmail}
+        onPasswordChange={setPassword}
+        onLogin={handleLogin}
+        onLogOut={handleLogOut}
+        onRegisterClick={() => {
+          setIsRegister(true);
+          setRegisterError(null);
+        }}
+      />
       <main className="content">
         {reservationMessage && <p>{reservationMessage}</p>}
         {page === "/rezervasyonlarim" && myReservations && (
