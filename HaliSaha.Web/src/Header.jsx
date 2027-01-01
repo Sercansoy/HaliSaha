@@ -16,9 +16,8 @@ export default function Header({
       <h1>
         Halı<span>Saha</span>
       </h1>
-
-      {token ? (
-        <div className="header-actions">
+      {token && (
+        <nav className="header-nav">
           <NavLink to="/" className="nav-link">
             Ana Sayfa
           </NavLink>
@@ -26,7 +25,10 @@ export default function Header({
           <NavLink to="/rezervasyonlarim" className="nav-link">
             Rezervasyonlarım
           </NavLink>
-
+        </nav>
+      )}
+      {token ? (
+        <div className="header-actions">
           <button type="button" onClick={onLogOut}>
             Çıkış yap
           </button>

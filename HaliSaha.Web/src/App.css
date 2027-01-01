@@ -45,6 +45,12 @@
     border-radius: 8px;
 }
 
+.header-nav{
+  display: flex;
+  gap: 8px;
+  margin-right: auto;
+}
+
 .nav-link{
   padding: 10px 14px;
   color: var(--text);
