@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+import { NavLink } from "react-router";
 
 export default function Header({
   token,
@@ -11,8 +11,6 @@ export default function Header({
   onLogOut,
   onRegisterClick,
 }) {
-  const navigate = useNavigate();
-
   return (
     <header className="header">
       <h1>
@@ -21,17 +19,14 @@ export default function Header({
 
       {token ? (
         <div className="header-actions">
-          <button type="button" onClick={() => navigate("/")}>
-            Ana sayfa
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              navigate("/rezervasyonlarim");
-            }}
-          >
+          <NavLink to="/" className="nav-link">
+            Ana Sayfa
+          </NavLink>
+
+          <NavLink to="/rezervasyonlarim" className="nav-link">
             Rezervasyonlarım
-          </button>
+          </NavLink>
+
           <button type="button" onClick={onLogOut}>
             Çıkış yap
           </button>
